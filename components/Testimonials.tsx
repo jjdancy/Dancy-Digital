@@ -11,7 +11,7 @@ import { STAGGER, duration, easing } from "@/lib/motion";
  * randomised: they need to alternate direction, and anything past roughly
  * 2.5deg starts to read as broken rather than pinned up.
  */
-const TILTS = [-2.1, 1.7, 1.5, -2.4];
+const TILTS = [-2.1, 1.7, -1.4, 2.2, -1.9];
 
 /** Accent ticks scattered around the title, as in a marked-up print proof. */
 const TICKS = [
@@ -92,12 +92,16 @@ function Card({ card, index }: { card: TestimonialCard; index: number }) {
         Motion writes `transform` inline, which would win over the class and
         flatten every card the moment it animated in.
 
-        `--drop` offsets the right-hand column instead of a margin, so the
-        stagger is purely visual and the grid rows stay level.
+        `--drop` nudges every other card instead of a margin, so the stagger
+        is purely visual and the grid rows stay level.
+
+        `aspect-square` plus `flex-col` is what makes the tile a true square:
+        the quote takes the slack with `flex-1` and the footer stays pinned to
+        the bottom edge whatever the quote's length.
       */}
       <figure
-        className={`tilt-card relative rounded-2xl border border-border bg-surface p-6 sm:p-7 shadow-[0_20px_50px_-34px_rgb(20_18_15/0.45)] hover:z-10 ${
-          index % 2 === 1 ? "lg:[--drop:44px]" : ""
+        className={`tilt-card relative flex flex-col @min-[300px]:aspect-square rounded-2xl border border-border bg-surface p-5 shadow-[0_20px_50px_-34px_rgb(20_18_15/0.45)] hover:z-10 ${
+          index % 2 === 1 ? "lg:[--drop:26px]" : ""
         }`}
         style={{ "--tilt": `${TILTS[index % TILTS.length]}deg` } as React.CSSProperties}
       >
@@ -115,7 +119,7 @@ function Card({ card, index }: { card: TestimonialCard; index: number }) {
           <ClientMark name={card.client} logo={card.logo} />
 
           <span className="min-w-0">
-            <span className="block font-medium text-accent">
+            <span className="block text-[15px] font-medium leading-snug text-accent">
               {card.person ? `${card.person}, ${card.client}` : card.client}
             </span>
             {domain ? (
@@ -131,12 +135,22 @@ function Card({ card, index }: { card: TestimonialCard; index: number }) {
           </span>
         </figcaption>
 
-        <blockquote className="mt-5 leading-relaxed text-foreground/80">
+        {/*
+          `my-auto` rather than `flex-1`: in a fixed square the quote lengths
+          vary a lot, and centring the text in the slack keeps a short quote
+          from leaving a hole above the footer.
+
+          The size is in `cqw` against the card, not px, because the square
+          shrinks at the start of every breakpoint — a fixed size fits at the
+          wide end of a range and overflowed at the narrow end. The clamp
+          floor and ceiling keep it readable at both extremes.
+        */}
+        <blockquote className="my-auto py-3 text-[clamp(11px,3.9cqw,15px)] leading-[1.62] text-foreground/80">
           {card.quote}
         </blockquote>
 
         {card.hasProject ? (
-          <div className="mt-6 flex items-center justify-between gap-4 border-t border-border pt-4">
+          <div className="flex items-center justify-between gap-3 border-t border-border pt-4">
             <span className="text-xs text-foreground/45">{card.industry}</span>
             <Link
               href={`/work/${card.slug}`}
@@ -191,9 +205,14 @@ export default function Testimonials() {
           </p>
         </motion.div>
 
-        <div className="grid grid-cols-1 gap-6 sm:gap-8 lg:grid-cols-2 lg:items-start lg:gap-x-7 lg:pb-12">
+        <div className="grid grid-cols-1 gap-6 min-[700px]:grid-cols-2 min-[700px]:gap-7 lg:grid-cols-6 lg:items-start lg:pb-10">
           {cards.map((card, i) => (
-            <Card key={card.slug} card={card} index={i} />
+            <div
+              key={card.slug}
+              className={`@container lg:col-span-2 ${i === 3 ? "lg:col-start-2" : ""}`}
+            >
+              <Card card={card} index={i} />
+            </div>
           ))}
         </div>
 
