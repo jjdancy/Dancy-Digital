@@ -4,16 +4,42 @@ export type Testimonial = {
   /** Matches a slug in lib/portfolio.ts, which supplies the industry, URL and screenshot. */
   slug: string;
   /**
-   * What the client said. Verbatim unless the entry says otherwise, and any
+   * What the card shows. Verbatim unless the entry says otherwise, and any
    * entry that isn't verbatim needs that client's sign-off before it stays
    * up — the page presents it as their words either way.
+   *
+   * Where `full` is set this is an excerpt of it: one contiguous run of the
+   * client's sentences, never stitched from separate parts, so the short
+   * version can't say anything the long one doesn't.
    */
   quote: string;
   /** How the client signed it, which is not always the portfolio's short name. */
   client: string;
+  /** The individual who wrote it, when one signed by name. */
+  person?: string;
+  /**
+   * The whole testimonial, a paragraph per entry, for the case study page.
+   * Omitted when the client sent something short enough that `quote` already
+   * is the whole thing.
+   */
+  full?: string[];
 };
 
 export const testimonials: Testimonial[] = [
+  {
+    slug: "jc-junk-hauling",
+    client: "JC Junk Hauling",
+    person: "Jesse Clark",
+    // A contiguous run out of the first paragraph of `full`. Nothing is
+    // stitched together across the gaps.
+    quote:
+      "He took the time to understand exactly what we wanted and created a website that is professional, clean, easy to navigate, and represents our business perfectly.",
+    full: [
+      "I highly recommend Dancy Digital! He did an amazing job building the JC Junk Hauling website from start to finish. He took the time to understand exactly what we wanted and created a website that is professional, clean, easy to navigate, and represents our business perfectly.",
+      "Throughout the entire process, he was knowledgeable, responsive, patient, and easy to work with. He paid attention to the small details and made sure everything looked and functioned the way we wanted.",
+      "We are extremely happy with the finished website and truly appreciate the time and effort he put into bringing our vision to life. If you're looking for someone reliable and talented to build or improve your business website, I strongly recommend Dancy Digital. Excellent work and a great experience from beginning to end!",
+    ],
+  },
   {
     slug: "flow-cooler",
     client: "Flow Cooler",
@@ -50,6 +76,7 @@ export type TestimonialCard = Testimonial & {
   industry?: string;
   url?: string;
   logo?: string;
+  name?: string;
   /** False if the slug has no matching project, in which case the card drops its links. */
   hasProject: boolean;
 };
@@ -68,7 +95,22 @@ export function testimonialCards(): TestimonialCard[] {
       industry: project?.industry,
       url: project?.url,
       logo: project?.logo,
+      name: project?.name,
       hasProject: Boolean(project),
     };
   });
+}
+
+/** The testimonial for one project, if that client sent one. */
+export function testimonialFor(slug: string): Testimonial | undefined {
+  return testimonials.find((t) => t.slug === slug);
+}
+
+/**
+ * Initials for a client with no logo file, taken from the capitals in their
+ * name — "JC Junk Hauling" gives "JC". Only ever used when `logo` is unset,
+ * so dropping a real file into public/logos replaces it with no code change.
+ */
+export function initials(name: string): string {
+  return (name.match(/[A-Z]/g) ?? [name[0] ?? "?"]).slice(0, 2).join("");
 }

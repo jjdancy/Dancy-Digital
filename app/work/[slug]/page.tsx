@@ -5,7 +5,9 @@ import { notFound } from "next/navigation";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import Reveal from "@/components/Reveal";
+import ClientMark from "@/components/ClientMark";
 import { projects } from "@/lib/portfolio";
+import { testimonialFor } from "@/lib/testimonials";
 
 type Params = { slug: string };
 
@@ -48,6 +50,7 @@ export default async function CaseStudyPage({
   if (!project) notFound();
 
   const display = project.url.replace(/^https?:\/\//, "");
+  const testimonial = testimonialFor(project.slug);
   const index = projects.findIndex((p) => p.slug === project.slug);
   const next = projects[(index + 1) % projects.length];
 
@@ -191,6 +194,43 @@ export default async function CaseStudyPage({
                     </p>
                   </div>
                 </Reveal>
+
+                {testimonial ? (
+                  <Reveal delay={0.15} className="mt-14">
+                    <figure className="rounded-2xl border border-border bg-surface p-6 sm:p-9">
+                      <p className="mb-6 text-sm font-medium text-accent">
+                        What the client said
+                      </p>
+                      {/*
+                        A filled card rather than the bare left rule used for
+                        `why` just above it — same display face, clearly a
+                        different object, so our closing line and the client's
+                        do not read as one long quote.
+                      */}
+                      <blockquote className="flex flex-col gap-4">
+                        {(testimonial.full ?? [testimonial.quote]).map((para) => (
+                          <p
+                            key={para}
+                            className="font-display text-lg leading-relaxed text-foreground/85 sm:text-xl"
+                          >
+                            {para}
+                          </p>
+                        ))}
+                      </blockquote>
+                      <figcaption className="mt-8 flex items-center gap-3 border-t border-border pt-6">
+                        <ClientMark name={testimonial.client} logo={project.logo} />
+                        <span className="min-w-0">
+                          <span className="block font-medium">
+                            {testimonial.person ?? testimonial.client}
+                          </span>
+                          <span className="block text-sm text-foreground/55">
+                            {testimonial.person ? testimonial.client : project.industry}
+                          </span>
+                        </span>
+                      </figcaption>
+                    </figure>
+                  </Reveal>
+                ) : null}
 
                 <Reveal delay={0.15} className="mt-14">
                   <a

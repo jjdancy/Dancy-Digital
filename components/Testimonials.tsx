@@ -1,8 +1,8 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { motion } from "framer-motion";
+import ClientMark from "@/components/ClientMark";
 import { testimonialCards, type TestimonialCard } from "@/lib/testimonials";
 import { STAGGER, duration, easing } from "@/lib/motion";
 
@@ -112,27 +112,12 @@ function Card({ card, index }: { card: TestimonialCard; index: number }) {
             &rdquo;
           </span>
 
-          {/*
-            Contained, not cropped, and on a white plate: the four logos are a
-            wide wordmark, a tall crest and a badge with its own dark
-            background, so a square avatar crop would cut half of them apart.
-            The name is right beside it, so the logo is decorative to a screen
-            reader and carries an empty alt rather than repeating it.
-          */}
-          {card.logo ? (
-            <span className="relative h-11 w-16 shrink-0 overflow-hidden rounded-lg border border-border bg-white p-1.5">
-              <Image
-                src={card.logo}
-                alt=""
-                fill
-                sizes="64px"
-                className="object-contain"
-              />
-            </span>
-          ) : null}
+          <ClientMark name={card.client} logo={card.logo} />
 
           <span className="min-w-0">
-            <span className="block font-medium text-accent">{card.client}</span>
+            <span className="block font-medium text-accent">
+              {card.person ? `${card.person}, ${card.client}` : card.client}
+            </span>
             {domain ? (
               <a
                 href={card.url}

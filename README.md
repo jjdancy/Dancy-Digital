@@ -66,11 +66,27 @@ No invented stats are used anywhere on the site.
 a project in `lib/portfolio.ts`, which is where the card gets its industry label, live URL and logo
 from, so a testimonial never restates data that already lives with the project.
 
-Three are the client's words exactly as sent. The Flow Cooler one was reworded: what they sent and
+Four are the client's words exactly as sent. The Flow Cooler one was reworded: what they sent and
 what Pro Scout sent opened on the same phrase and made the same two points, so on one wall the pair
 read as boilerplate. The meaning is still theirs but the sentences are not, so **it needs Flow
 Cooler's sign-off before it stays up** - the entry is commented to that effect. Anything reworded
 should be marked the same way, since the page presents every quote as the client's own words.
+
+Fields on a testimonial:
+
+| Field | What it does |
+| --- | --- |
+| `quote` | What the card on the home page shows |
+| `client` | How the client signed it |
+| `person` | The individual who signed it, when one did. Shown as "Name, Company". |
+| `full` | The whole testimonial, a paragraph per entry. Set only when the client sent more than a card can hold. |
+
+Where `full` is set, `quote` is an excerpt of it - one contiguous run of the client's sentences,
+never stitched together from separate parts, so the short version cannot say anything the long one
+does not. JC Junk Hauling is currently the only one long enough to need this.
+
+Every case study at `/work/[slug]` renders that project's testimonial above the closing link, using
+`full` when it exists and `quote` otherwise.
 
 To add one, append an entry with the client's words and a matching project slug. A testimonial
 whose slug has no matching project still renders - it just loses its logo and its link to the
@@ -93,6 +109,11 @@ a square avatar crop would cut half of them apart.
 Each was trimmed to its artwork and capped at 320px on the long edge; the Flow Cooler original was
 a 2.2MB 1024x1536 PNG that was mostly transparent padding. If a client rebrands, drop the new file
 in at the same path - no code changes needed.
+
+JC Junk Hauling has no entry: their site only exposes a 32x32 favicon, too small to sit beside the
+others without going soft. `components/ClientMark.tsx` falls back to the initials from the client's
+name ("JC"), so a client with no logo still gets a mark the same size and shape as the real ones.
+Drop `public/logos/jc-junk-hauling.png` in and add a `logo` field to the project to replace it.
 
 ## Portfolio screenshots
 
