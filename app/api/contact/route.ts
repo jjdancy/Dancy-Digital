@@ -1,10 +1,12 @@
 import { NextResponse } from "next/server";
 import { Resend } from "resend";
+import { clientAddress, overLimit } from "@/lib/rate-limit";
 
 type ContactPayload = {
   name?: string;
   email?: string;
   message?: string;
+  website?: string;
 };
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -19,9 +21,14 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Invalid request body." }, { status: 400 });
   }
 
-  const name = body.name?.trim();
-  const email = body.email?.trim();
-  const message = body.message?.trim();
+  const text = (value: unknown) => (typeof value === "string" ? value.trim() : "");
+
+  // Honeypot: people never see this field, so only a bot fills it in.
+  if (text(body?.website)) return NextResponse.json({ ok: true });
+
+  const name = text(body?.name);
+  const email = text(body?.email);
+  const message = text(body?.message);
 
   if (!name || !email || !message) {
     return NextResponse.json(
@@ -32,6 +39,17 @@ export async function POST(request: Request) {
 
   if (!EMAIL_RE.test(email)) {
     return NextResponse.json({ error: "That email doesn't look right." }, { status: 400 });
+  }
+
+  if (name.length > 120 || email.length > 254 || message.length > 5000) {
+    return NextResponse.json({ error: "One of those fields is too long." }, { status: 400 });
+  }
+
+  if (overLimit("contact", clientAddress(request.headers.get("x-forwarded-for")))) {
+    return NextResponse.json(
+      { error: "Too many attempts. Please wait a few minutes and try again." },
+      { status: 429 },
+    );
   }
 
   console.log("New contact form submission:", { name, email, message });
